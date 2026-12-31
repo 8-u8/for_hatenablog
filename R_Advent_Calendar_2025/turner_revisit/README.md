@@ -188,6 +188,37 @@ OLSより効率的である。ブログ型でARIMAがOLS側に寄ったのは、
    同時期ショック、トレンドの誤特定、介入時点の内生性といった識別の問題は扱わない。
    Hausman & Rapson (2018) の論点の多くはこの外側にある。
 
+## R実装
+
+Python版に対応するR実装を `module/module.R` に追加した（既存関数は
+`simulate_its_data()` への `time_after_start` 引数の追加を除き変更していない。
+既定値1でブログの符号化のまま、0でTurnerの $(t-T_I)$ 型の符号化になる）。
+
+- `estimate_its_blog_methods()`：ブログの4方法（OLS、ラグ付きOLS、IV、ARIMA）
+- `run_its_graph_grid()` / `summarize_its_graph_grid()` /
+  `plot_its_graph_grid()` / `plot_its_level_comparison()`：グラフ比較
+- `estimate_its_coverage_methods()` / `run_its_coverage()` /
+  `summarize_its_coverage()`：被覆率比較（OLS素朴、Newey–West(1)、
+  Prais–Winsten、AR(1)誤差ML/REML）
+
+実行用スクリプトは `turner_revisit/monte_carlo_turner.R` で、
+`R_Advent_Calendar_2025` を作業ディレクトリとして
+`Rscript turner_revisit/monte_carlo_turner.R` で動く想定である。
+出力は `turner_revisit/output/` に保存される。反復数の既定値はPython版に
+合わせているが、Rでは `ivreg` と `forecast::Arima` の反復実行に時間が
+かかるため、試運転ではスクリプト冒頭の反復数を小さくすること。
+
+Python版との差異は、ARIMAが `forecast::Arima` の最尤推定であること
+（Python版は条件付き二乗和による近似）、AR(1)誤差ML/REMLの
+$\rho$ のプロファイル目的関数を `optimize()` で最小化すること
+（Python版はグリッド探索。目的関数とplug-in標準誤差の定義は同じ）、
+乱数列が言語間で一致しないことである。数値はモンテカルロ誤差の範囲で
+対応する想定であり、完全一致はしない。
+
+このR実装は、作成した環境にRがないため未実行である。構文の対応関係と
+数式（Prais–Winsten変換の二次式表現）はPython側で検証したが、
+Rでの実行確認は別途必要である。
+
 ## 参考文献
 
 - Turner, S.L., Forbes, A.B., Karahalios, A., Taljaard, M. & McKenzie, J.E. (2021).
