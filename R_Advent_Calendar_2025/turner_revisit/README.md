@@ -232,6 +232,32 @@ Python版の条件付き二乗和による平均-5.753とは大きく異なっ�
 平均値だけではこの分布の形が見えないため、ブログ型DGPでARIMAを使う場合は
 中央値や分布の確認が必要である。
 
+## uvとstatsmodels版
+
+Python実装は `turner_revisit/pyproject.toml` と `uv.lock` で管理する。
+`R_Advent_Calendar_2025/turner_revisit` を作業ディレクトリとして、
+次のコマンドで実行できる。
+
+```bash
+uv sync
+uv run python sim_turner_dgp.py
+uv run python sim_turner_dgp_statsmodels.py
+```
+
+`sim_turner_dgp_statsmodels.py` は、同じ設計で推定量をstatsmodelsの実装に
+置き換えた版である。OLSとラグ付きOLSは `statsmodels.api.OLS`、IVは
+`statsmodels.sandbox.regression.gmm.IV2SLS`、ARIMA(1,0,1)誤差回帰は
+`statsmodels.tsa.arima.model.ARIMA`（状態空間法による最尤推定）を使う。
+反復数の既定値は、線形推定量500回、ARIMA50回である。ARIMAの最尤推定は
+反復ごとに時間がかかるため、手書き版の2000回/400回より少なくしている。
+
+ARIMAの外生変数では、`time` と `time_after` を100で割ってから渡し、
+推定後に係数を元の単位に戻している。割らない場合、時間変数が2000程度まで
+大きくなり、最適化がOLS係数の付近で止まって対数尤度が大きく低下した
+（2026-12-31確認、総観測数2080のブログ型DGPの1データセットで、
+スケーリングなし-391、スケーリングあり-372）。時間変数の単位を
+100期間に変えること自体はモデルの意味を変えない。
+
 ## 参考文献
 
 - Turner, S.L., Forbes, A.B., Karahalios, A., Taljaard, M. & McKenzie, J.E. (2021).

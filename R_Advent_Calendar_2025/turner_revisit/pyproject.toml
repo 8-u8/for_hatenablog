@@ -1,0 +1,15 @@
+[project]
+name = "its-turner-revisit"
+version = "0.1.0"
+description = "ITS Turner et al. (2021) revisit simulation"
+requires-python = ">=3.12"
+dependencies = [
+    "matplotlib",
+    "numpy",
+    "pandas",
+    "scipy",
+    "statsmodels",
+]
+
+[tool.uv]
+package = false
